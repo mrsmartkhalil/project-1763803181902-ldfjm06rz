@@ -1,17 +1,27 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { SiteContent } from '@/lib/types';
+import { isAuthenticated, clearAuthSession } from '@/lib/auth';
 
 export default function AdminPage() {
   const [content, setContent] = useState<SiteContent | null>(null);
   const [activeTab, setActiveTab] = useState<'hero' | 'about' | 'services' | 'testimonials' | 'contact'>('hero');
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
+    // Check authentication
+    if (!isAuthenticated()) {
+      router.push('/admin/login');
+      return;
+    }
+    setIsCheckingAuth(false);
     fetchContent();
-  }, []);
+  }, [router]);
 
   const fetchContent = async () => {
     try {
@@ -52,6 +62,19 @@ export default function AdminPage() {
     }
   };
 
+  const handleLogout = () => {
+    clearAuthSession();
+    router.push('/admin/login');
+  };
+
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-2xl">جاري التحقق من الصلاحيات...</div>
+      </div>
+    );
+  }
+
   if (!content) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -70,7 +93,7 @@ export default function AdminPage() {
               <h1 className="text-3xl font-bold text-gray-900">لوحة تحكم المحتوى</h1>
               <p className="text-gray-600 mt-2">إدارة محتوى الموقع الإلكتروني</p>
             </div>
-            <div className="flex gap-4">
+            <div className="flex gap-4 items-center">
               {saveStatus === 'success' && (
                 <div className="text-green-600 font-semibold">✓ تم الحفظ بنجاح</div>
               )}
@@ -83,6 +106,13 @@ export default function AdminPage() {
                 className="btn-primary disabled:opacity-50"
               >
                 {isSaving ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+              </button>
+              <button
+                onClick={handleLogout}
+                className="btn-secondary"
+                title="تسجيل الخروج"
+              >
+                🚪 تسجيل الخروج
               </button>
             </div>
           </div>

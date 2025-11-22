@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 type NavItem = {
   name: string;
-  href: '/' | '/about' | '/services' | '/contact' | '/admin';
+  href: '/' | '/about' | '/services' | '/contact' | '/admin/login';
 };
 
 export default function Navigation() {
@@ -16,7 +16,7 @@ export default function Navigation() {
     { name: 'عن المحامي', href: '/about' },
     { name: 'الخدمات القانونية', href: '/services' },
     { name: 'اتصل بنا', href: '/contact' },
-    { name: 'لوحة التحكم', href: '/admin' },
+    { name: 'تسجيل الدخول', href: '/admin/login' },
   ];
 
   return (
